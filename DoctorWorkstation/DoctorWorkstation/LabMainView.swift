@@ -2,7 +2,7 @@ import SwiftUI
 import AppKit
 
 struct LabMainView: View {
-    @State private var orders: [(id: Int, patientName: String, analysisType: String)] = []
+    @State private var orders: [(id: Int, patientName: String, analysisType: String, createdAt: String, status: String)] = []
     @State private var selectedOrderId: Int?
     @State private var resultText = ""
     @State private var showingAlert = false

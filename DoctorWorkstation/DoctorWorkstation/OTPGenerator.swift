@@ -4,6 +4,7 @@ import AppKit
 
 class OTPGenerator {
     
+    // Метод generateTOTP больше не используется, но оставим на всякий случай
     static func generateTOTP(secret: String) -> String {
         let time = Int(Date().timeIntervalSince1970) / 30
         let code = (time % 1000000).description
@@ -11,17 +12,9 @@ class OTPGenerator {
         return String(sixDigitCode.suffix(6))
     }
     
+    // Метод sendCodeToEmail больше не используется
     static func sendCodeToEmail(email: String, code: String) {
         print("📧 Код для \(email): \(code)")
-        
-        DispatchQueue.main.async {
-            let alert = NSAlert()
-            alert.messageText = "Код подтверждения"
-            alert.informativeText = "Ваш код: \(code)"
-            alert.alertStyle = .informational
-            alert.addButton(withTitle: "OK")
-            alert.runModal()
-        }
     }
     
     static func sha256(_ input: String) -> String {

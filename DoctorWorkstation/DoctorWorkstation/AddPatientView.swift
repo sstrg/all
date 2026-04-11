@@ -6,9 +6,6 @@ struct AddPatientView: View {
     @State private var email = ""
     @State private var phone = ""
     @State private var birthDate = Date()
-    @State private var address = ""
-    @State private var password = ""
-    @State private var confirmPassword = ""
     @State private var showingAlert = false
     @State private var alertMessage = ""
     @State private var alertTitle = ""
@@ -25,48 +22,31 @@ struct AddPatientView: View {
                 .font(.caption)
                 .foregroundColor(.gray)
             
-            ScrollView {
-                VStack(spacing: 15) {
-                    // Основная информация
-                    GroupBox("Личная информация") {
-                        VStack(spacing: 12) {
-                            TextField("Полное имя *", text: $fullName)
-                                .textFieldStyle(RoundedBorderTextFieldStyle())
-                            
-                            TextField("Email *", text: $email)
-                                .textFieldStyle(RoundedBorderTextFieldStyle())
-                            
-                            TextField("Телефон", text: $phone)
-                                .textFieldStyle(RoundedBorderTextFieldStyle())
-                            
-                            DatePicker("Дата рождения", selection: $birthDate, displayedComponents: .date)
-                                .datePickerStyle(.compact)
-                            
-                            TextField("Адрес", text: $address)
-                                .textFieldStyle(RoundedBorderTextFieldStyle())
-                        }
-                        .padding(.vertical, 10)
+            VStack(spacing: 15) {
+                GroupBox("Личная информация") {
+                    VStack(spacing: 12) {
+                        TextField("Полное имя *", text: $fullName)
+                            .textFieldStyle(RoundedBorderTextFieldStyle())
+                        
+                        TextField("Email *", text: $email)
+                            .textFieldStyle(RoundedBorderTextFieldStyle())
+                        
+                        TextField("Телефон", text: $phone)
+                            .textFieldStyle(RoundedBorderTextFieldStyle())
+                        
+                        DatePicker("Дата рождения", selection: $birthDate, displayedComponents: .date)
+                            .datePickerStyle(.compact)
                     }
-                    
-                    // Данные для входа
-                    GroupBox("Данные для входа в систему") {
-                        VStack(spacing: 12) {
-                            SecureField("Пароль *", text: $password)
-                                .textFieldStyle(RoundedBorderTextFieldStyle())
-                            
-                            SecureField("Подтвердите пароль *", text: $confirmPassword)
-                                .textFieldStyle(RoundedBorderTextFieldStyle())
-                            
-                            Text("Пациент сможет войти в мобильное приложение с этими данными")
-                                .font(.caption2)
-                                .foregroundColor(.gray)
-                        }
-                        .padding(.vertical, 10)
-                    }
+                    .padding(.vertical, 10)
                 }
-                .frame(width: 400)
+                
+                Text("Пациент сможет войти в мобильное приложение используя свой email и пароль, который он установит самостоятельно при первом входе")
+                    .font(.caption2)
+                    .foregroundColor(.gray)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal)
             }
-            .frame(height: 500)
+            .frame(width: 400)
             
             HStack(spacing: 20) {
                 Button("Отмена") {
@@ -83,7 +63,7 @@ struct AddPatientView: View {
             .padding(.top, 10)
         }
         .padding()
-        .frame(width: 500, height: 700)
+        .frame(width: 450, height: 450)
         .alert(alertTitle, isPresented: $showingAlert) {
             Button("OK") {
                 if registrationSuccess {
@@ -98,21 +78,11 @@ struct AddPatientView: View {
     var isFormValid: Bool {
         !fullName.isEmpty &&
         !email.isEmpty &&
-        !password.isEmpty &&
-        password == confirmPassword &&
-        password.count >= 6 &&
         email.contains("@") &&
         email.contains(".")
     }
     
     func addPatient() {
-        if password.count < 6 {
-            alertTitle = "Ошибка"
-            alertMessage = "Пароль должен содержать минимум 6 символов"
-            showingAlert = true
-            return
-        }
-        
         if !email.contains("@") || !email.contains(".") {
             alertTitle = "Ошибка"
             alertMessage = "Введите корректный email"
@@ -120,7 +90,10 @@ struct AddPatientView: View {
             return
         }
         
-        let passwordHash = OTPGenerator.sha256(password)
+        // Генерируем временный пароль (можно использовать email или что-то простое)
+        // Пользователь сможет сменить его при первом входе
+        let tempPassword = email.components(separatedBy: "@").first ?? "password"
+        let passwordHash = OTPGenerator.sha256(tempPassword)
         
         if DatabaseManager.shared.registerUser(
             email: email,
@@ -132,11 +105,11 @@ struct AddPatientView: View {
                 email: email,
                 phone: phone,
                 birthDate: birthDate,
-                address: address
+                address: "" // Адрес больше не используется
             )
             
             alertTitle = "Успешно! 🎉"
-            alertMessage = "Пациент \(fullName) добавлен в систему"
+            alertMessage = "Пациент \(fullName) добавлен в систему\n\nВременный пароль: \(tempPassword)\n(рекомендуется сменить при первом входе)"
             registrationSuccess = true
             showingAlert = true
         } else {
